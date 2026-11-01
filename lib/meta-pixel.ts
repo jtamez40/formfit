@@ -72,8 +72,92 @@ export const trackInitiateCheckout = (params?: InitiateCheckoutParams): void => 
 
 /**
  * Track Purchase event on verified transactions.
- * Note: Keep inactive until verified Stripe payments are connected.
+ * Triggered when Stripe Checkout confirms a successful payment.
  */
 export const trackPurchase = (params?: PurchaseParams): void => {
   event("Purchase", params as Record<string, unknown>);
 };
+
+// Module-level in-memory cache to prevent duplicate executions across client component lifecycles
+const memoryTrackedSessions = new Set<string>();
+
+/**
+ * Checks whether a purchase event for a given session ID has already been recorded.
+ */
+export function hasPurchaseBeenTracked(sessionId: string): boolean {
+  if (!sessionId) return false;
+  if (memoryTrackedSessions.has(sessionId)) return true;
+  if (typeof window === "undefined") return false;
+  try {
+    const storageKey = `meta_purchase_tracked_${sessionId}`;
+    return (
+      window.sessionStorage.getItem(storageKey) === "1" ||
+      window.localStorage.getItem(storageKey) === "1"
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Marks a session ID as tracked in memory and browser storage.
+ */
+export function markPurchaseAsTracked(sessionId: string): void {
+  if (!sessionId) return;
+  memoryTrackedSessions.add(sessionId);
+  if (typeof window !== "undefined") {
+    try {
+      const storageKey = `meta_purchase_tracked_${sessionId}`;
+      window.sessionStorage.setItem(storageKey, "1");
+      window.localStorage.setItem(storageKey, "1");
+    } catch {
+      // Storage access may be restricted in sandboxed iframes or private browsing modes
+    }
+  }
+}
+
+/**
+ * Clears deduplication markers (useful for testing environments).
+ */
+export function resetPurchaseTracked(sessionId?: string): void {
+  if (sessionId) {
+    memoryTrackedSessions.delete(sessionId);
+    if (typeof window !== "undefined") {
+      try {
+        const storageKey = `meta_purchase_tracked_${sessionId}`;
+        window.sessionStorage.removeItem(storageKey);
+        window.localStorage.removeItem(storageKey);
+      } catch {
+        // ignore
+      }
+    }
+  } else {
+    memoryTrackedSessions.clear();
+  }
+}
+
+/**
+ * Track Purchase event on verified transactions with deduplication safeguards.
+ */
+export function trackVerifiedPurchase(
+  sessionId: string,
+  orderTotal: number,
+  currency: string = "USD"
+): boolean {
+  if (!sessionId || typeof orderTotal !== "number" || orderTotal <= 0) {
+    return false;
+  }
+
+  if (hasPurchaseBeenTracked(sessionId)) {
+    return false;
+  }
+
+  markPurchaseAsTracked(sessionId);
+
+  trackPurchase({
+    value: orderTotal,
+    currency,
+  });
+
+  return true;
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { verifyCheckoutSession, type VerificationResult } from "@/lib/stripe";
+import PurchaseTracker from "@/app/components/PurchaseTracker";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,13 @@ export default async function OrderSuccessPage({ searchParams }: PageProps) {
           {result.verified ? (
             // ONLY displayed if Stripe verifies payment server-side
             <>
+              {result.sessionId && typeof result.amountTotal === "number" && (
+                <PurchaseTracker
+                  sessionId={result.sessionId}
+                  orderTotal={Number((result.amountTotal / 100).toFixed(2))}
+                  currency={(result.currency || "USD").toUpperCase()}
+                />
+              )}
               <div className="success-icon-badge" aria-hidden="true">
                 <svg
                   width="40"
