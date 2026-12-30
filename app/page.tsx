@@ -4,8 +4,10 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ReviewSection from "./components/ReviewSection";
 import FAQSection from "./components/FAQSection";
+import ViewContentTracker from "./components/ViewContentTracker";
 import { trackBeginCheckout } from "@/lib/ga";
-import { PRODUCT_PRICE } from "@/lib/site";
+import { trackInitiateCheckout } from "@/lib/meta-pixel";
+import { PRODUCT_CURRENCY, PRODUCT_ID, PRODUCT_PRICE } from "@/lib/site";
 
 const mediaItems = [
   {
@@ -63,10 +65,17 @@ export default function Home() {
   const router = useRouter();
 
   const handleOrderNow = () => {
+    const value = Number((price * quantity).toFixed(2));
     trackBeginCheckout({
       quantity,
-      value: Number((price * quantity).toFixed(2)),
+      value,
       currency: "USD",
+    });
+    trackInitiateCheckout({
+      content_ids: [PRODUCT_ID],
+      num_items: quantity,
+      value,
+      currency: PRODUCT_CURRENCY,
     });
     router.push(`/checkout?productId=prod_UzjsDw0hzgDKrA&quantity=${quantity}`);
   };
@@ -84,6 +93,7 @@ export default function Home() {
 
   return (
     <main>
+      <ViewContentTracker />
       <div className="announcement">FREE U.S. SHIPPING ON 2+ CAPS</div>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Satin Chef home"><span>SATIN</span> CHEF</a>

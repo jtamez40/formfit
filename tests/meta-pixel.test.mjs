@@ -100,6 +100,61 @@ test("trackInitiateCheckout calls window.fbq with InitiateCheckout", () => {
   }
 });
 
+test("trackViewContent and trackInitiateCheckout do not send personal data", () => {
+  const calls = [];
+  global.window = {
+    fbq: (...args) => calls.push(args),
+  };
+
+  try {
+    trackViewContent({
+      content_ids: ["prod_UzjsDw0hzgDKrA"],
+      content_name: "Satin-Lined Cooking Cap",
+      content_type: "product",
+      value: 24.99,
+      currency: "USD",
+    });
+    trackInitiateCheckout({
+      content_ids: ["prod_UzjsDw0hzgDKrA"],
+      num_items: 2,
+      value: 49.98,
+      currency: "USD",
+    });
+
+    const payload = JSON.stringify(calls);
+    assert.equal(payload.includes("@"), false);
+    assert.equal(payload.toLowerCase().includes("email"), false);
+    assert.equal(payload.toLowerCase().includes("phone"), false);
+  } finally {
+    delete global.window;
+  }
+});
+
+test("event helpers no-op when fbq is missing", () => {
+  global.window = {};
+  try {
+    assert.doesNotThrow(() =>
+      trackViewContent({
+        content_ids: ["prod_UzjsDw0hzgDKrA"],
+        content_name: "Satin-Lined Cooking Cap",
+        content_type: "product",
+        value: 24.99,
+        currency: "USD",
+      }),
+    );
+    assert.doesNotThrow(() =>
+      trackInitiateCheckout({
+        content_ids: ["prod_UzjsDw0hzgDKrA"],
+        num_items: 1,
+        value: 24.99,
+        currency: "USD",
+      }),
+    );
+  } finally {
+    delete global.window;
+  }
+});
+
 test("trackPurchase calls window.fbq with Purchase", () => {
   const calls = [];
   global.window = {
