@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ReviewSection from "./components/ReviewSection";
 import FAQSection from "./components/FAQSection";
+import { trackBeginCheckout } from "@/lib/ga";
+import { PRODUCT_PRICE } from "@/lib/site";
 
 const mediaItems = [
   {
@@ -55,12 +57,17 @@ const features = [
 export default function Home() {
   const [active, setActive] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const price = 24.99;
+  const price = PRODUCT_PRICE;
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const router = useRouter();
 
   const handleOrderNow = () => {
+    trackBeginCheckout({
+      quantity,
+      value: Number((price * quantity).toFixed(2)),
+      currency: "USD",
+    });
     router.push(`/checkout?productId=prod_UzjsDw0hzgDKrA&quantity=${quantity}`);
   };
 
@@ -168,7 +175,7 @@ export default function Home() {
         <small>Secure checkout · Easy ordering · Built for daily wear</small>
       </section>
 
-      <footer><div className="brand"><span>SATIN </span> CHEF</div><div>123 Main St, San Antonio, TX</div><a href="tel:2106668888">210-666-8888</a><div>© 2026 Satin Chef. All rights reserved.</div></footer>
+      <footer><div className="brand"><span>SATIN </span> CHEF</div><div>123 Main St, San Antonio, TX</div><div>© 2026 Satin Chef. All rights reserved.</div></footer>
     </main>
   );
 }

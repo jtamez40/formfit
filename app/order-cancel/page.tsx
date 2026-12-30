@@ -52,8 +52,7 @@ export default function OrderCancelPage() {
             <div className="store-info-header">Need Assistance?</div>
             <div className="store-info-details">
               <b>We are here to help</b>
-              <p>Have questions about sizing, bulk orders, or kitchen specs? Give us a call.</p>
-              <p>Phone: 210-666-8888</p>
+              <p>Have questions about sizing, bulk orders, or kitchen specs?</p>
             </div>
           </div>
 
@@ -77,7 +76,6 @@ export default function OrderCancelPage() {
           <span>SATIN </span> CHEF
         </div>
         <div>123 Main St, San Antonio, TX</div>
-        <a href="tel:2106668888">210-666-8888</a>
         <div>© 2026 Satin Chef. All rights reserved.</div>
       </footer>
     </main>
