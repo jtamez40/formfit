@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import GoogleAnalytics from "./components/GoogleAnalytics";
+import JsonLd from "./components/JsonLd";
 import MetaPixel from "./components/MetaPixel";
+import { siteJsonLd } from "@/lib/structured-data";
+import { PRODUCT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,23 +18,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://satinchef.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Satin Chef | Satin-Lined Cooking Caps",
     template: "%s | Satin Chef",
   },
-  description:
-    "Stay comfortable in the kitchen with Satin Chef's satin-lined cooking caps. Designed to protect your hair while keeping you cool and comfortable during every shift.",
-  applicationName: "Satin Chef",
+  description: PRODUCT_DESCRIPTION,
+  applicationName: SITE_NAME,
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
   openGraph: {
     title: "Satin Chef | Satin-Lined Cooking Caps",
-    description:
-      "Stay comfortable in the kitchen with Satin Chef's satin-lined cooking caps. Designed to protect your hair while keeping you cool and comfortable during every shift.",
-    url: "https://satinchef.com",
-    siteName: "Satin Chef",
+    description: PRODUCT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
         url: "/products/satinLined.jpeg",
@@ -45,16 +47,12 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Satin Chef | Satin-Lined Cooking Caps",
-    description:
-      "Stay comfortable in the kitchen with Satin Chef's satin-lined cooking caps. Designed to protect your hair while keeping you cool and comfortable during every shift.",
+    description: PRODUCT_DESCRIPTION,
     images: ["/products/satinLined.jpeg"],
   },
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
-  },
-  other: {
-    "codex-preview": "development",
   },
 };
 
@@ -68,6 +66,8 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <JsonLd data={siteJsonLd()} />
+        <GoogleAnalytics />
         <MetaPixel />
         {children}
       </body>

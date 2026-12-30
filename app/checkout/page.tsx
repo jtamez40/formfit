@@ -474,7 +474,6 @@ export default function CheckoutPage() {
           <span>SATIN </span> CHEF
         </div>
         <div>123 Main St, San Antonio, TX</div>
-        <a href="tel:2106668888">210-666-8888</a>
         <div>© 2026 Satin Chef. All rights reserved.</div>
       </footer>
     </main>

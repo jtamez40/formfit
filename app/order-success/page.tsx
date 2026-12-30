@@ -180,7 +180,7 @@ export default async function OrderSuccessPage({ searchParams }: PageProps) {
               </div>
 
               <p className="email-note">
-                If you believe this is an error or your card was charged, please check your bank or contact us at 210-666-8888.
+                If you believe this is an error or your card was charged, please check your bank or contact our support team.
               </p>
             </>
           ) : result.status === "placeholder" ? (
@@ -287,7 +287,7 @@ export default async function OrderSuccessPage({ searchParams }: PageProps) {
               </div>
 
               <p className="email-note">
-                Need help? Call us at 210-666-8888 or visit 123 Main St, San Antonio, TX.
+                Need help? Visit 123 Main St, San Antonio, TX.
               </p>
             </>
           )}
@@ -299,7 +299,6 @@ export default async function OrderSuccessPage({ searchParams }: PageProps) {
           <span>SATIN </span> CHEF
         </div>
         <div>123 Main St, San Antonio, TX</div>
-        <a href="tel:2106668888">210-666-8888</a>
         <div>© 2026 Satin Chef. All rights reserved.</div>
       </footer>
     </main>
