@@ -11,6 +11,8 @@ import {
   absoluteUrl,
 } from "./site";
 
+import { SITE_TEMPLATE } from "./template";
+
 const reviews = JSON.parse(
   readFileSync(join(process.cwd(), "public/data/cap-reviews.json"), "utf8"),
 ) as ReviewRecord[];
@@ -39,19 +41,28 @@ function reviewSummary() {
 }
 
 export function organizationJsonLd() {
+  const { location } = SITE_TEMPLATE.brand;
+  const address: Record<string, string> = {
+    "@type": "PostalAddress",
+    addressLocality: location.locality,
+    addressRegion: location.region,
+    addressCountry: location.country,
+  };
+
+  if (location.streetAddress.trim()) {
+    address.streetAddress = location.streetAddress.trim();
+  }
+  if (location.postalCode.trim()) {
+    address.postalCode = location.postalCode.trim();
+  }
+
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl("/favicon.svg"),
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "123 Main St",
-      addressLocality: "San Antonio",
-      addressRegion: "TX",
-      addressCountry: "US",
-    },
+    logo: absoluteUrl(SITE_TEMPLATE.brand.favicon),
+    address,
   };
 }
 

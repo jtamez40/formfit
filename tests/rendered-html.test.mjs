@@ -45,6 +45,9 @@ test("production HTML includes SEO tags and omits preview metadata and the store
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /G-9NFPQRJQLW/);
   assert.doesNotMatch(html, /2106668888|210-666-8888|\(210\) 666-8888/);
+  assert.doesNotMatch(html, /123 Main St/);
+  assert.doesNotMatch(html, /0 out of 5 based on 0 customer ratings/);
+  assert.match(html, /4\.8 out of 5 based on 25 customer ratings/);
 
   const jsonLdMatch = html.match(
     /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
@@ -54,6 +57,9 @@ test("production HTML includes SEO tags and omits preview metadata and the store
   const graphs = Array.isArray(parsed) ? parsed : [parsed];
   const types = graphs.map((entry) => entry["@type"]);
   assert.deepEqual(types, ["Organization", "WebSite", "Product"]);
+  const organization = graphs.find((entry) => entry["@type"] === "Organization");
+  assert.equal(organization.address.streetAddress, undefined);
+  assert.equal(organization.address.addressLocality, "San Antonio");
   const product = graphs.find((entry) => entry["@type"] === "Product");
   assert.equal(product.name, "Satin-Lined Cooking Cap");
   assert.equal(product.brand.name, "Satin Chef");

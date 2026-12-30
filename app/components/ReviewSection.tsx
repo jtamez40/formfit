@@ -1,46 +1,72 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import defaultReviews from "@/public/data/cap-reviews.json";
+import { SITE_TEMPLATE } from "@/lib/template";
 import "./ReviewSection.css";
 
-interface Review {
+export interface Review {
   reviewer: string;
   date_reviewed: string; // mm/dd/yyyy
   star_rating: number;
   message?: string;
 }
 
+interface ReviewSectionProps {
+  reviews?: readonly Review[];
+  heading?: string;
+  attribution?: string;
+  featuredReviewer?: string;
+}
+
 const STAR_GOLD = "#DAA520"; // gold color
 
 function formatDate(dateStr: string) {
   const [month, day, year] = dateStr.split("/");
-  const date = new Date(`${year}-${month}-${day}`);
-  return date.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
-export default function ReviewSection() {
-  const [reviews, setReviews] = useState<Review[]>([]);
+export default function ReviewSection({
+  reviews = defaultReviews as Review[],
+  heading = SITE_TEMPLATE.reviews.heading,
+  attribution = SITE_TEMPLATE.reviews.attribution,
+  featuredReviewer = SITE_TEMPLATE.reviews.featuredReviewer,
+}: ReviewSectionProps) {
   const [filter, setFilter] = useState<number | null>(null); // null = All
   const [collapsed, setCollapsed] = useState(false);
   const [modalReview, setModalReview] = useState<Review | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  // Load reviews
+  // Reset scroll when filter changes
   useEffect(() => {
-    fetch("/data/cap-reviews.json")
-      .then((r) => r.json())
-      .then((data) => setReviews(data))
-      .catch(() => setReviews([]));
-  }, []);
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [filter]);
+
+  // Hide the entire widget when no reviews exist so visitors never see "0 out of 5 based on 0 customer ratings".
+  if (!reviews || reviews.length === 0) {
+    return null;
+  }
 
   // Filtered reviews
   const filtered = filter ? reviews.filter((r) => r.star_rating === filter) : reviews;
 
-  // Ensure Janet appears first for All and 5‑Star filters
-  const janet = filtered.find((r) => r.reviewer === "Janet");
-  const others = filtered.filter((r) => r.reviewer !== "Janet");
-  const ordered = (filter === null || filter === 5) && janet ? [janet, ...others] : others;
+  // Keep featured reviewer first for All and 5-Star filters when configured
+  const featured = featuredReviewer
+    ? filtered.find((r) => r.reviewer === featuredReviewer)
+    : undefined;
+  const others = featured
+    ? filtered.filter((r) => r.reviewer !== featuredReviewer)
+    : filtered;
+  const ordered = (filter === null || filter === 5) && featured ? [featured, ...others] : [...filtered];
 
-  const avg = ordered.reduce((sum, r) => sum + r.star_rating, 0) / (ordered.length || 1);
+  const avg = reviews.reduce((sum, r) => sum + r.star_rating, 0) / reviews.length;
   const avgRounded = Math.round(avg * 10) / 10;
 
   const filterButtons = [
@@ -51,13 +77,6 @@ export default function ReviewSection() {
     { label: "2 Stars", value: 2, count: reviews.filter((r) => r.star_rating === 2).length },
     { label: "1 Star", value: 1, count: reviews.filter((r) => r.star_rating === 1).length },
   ];
-
-  // Reset scroll when filter changes
-  useEffect(() => {
-    if (carouselRef.current) {
-      carouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
-    }
-  }, [filter]);
 
   const scrollCarousel = (direction: "prev" | "next") => {
     if (!carouselRef.current) return;
@@ -82,7 +101,7 @@ export default function ReviewSection() {
     <section className="customer-reviews-section" aria-labelledby="customer-reviews-heading">
       <div className="customer-reviews-header-row">
         <h2 id="customer-reviews-heading" className="customer-reviews-header">
-          Real Reviews From Real Customers
+          {heading}
         </h2>
         <button
           className="customer-reviews-collapse-toggle"
@@ -96,15 +115,15 @@ export default function ReviewSection() {
       {collapsed ? (
         <div className="customer-reviews-collapsed-summary">
           <div className="customer-reviews-summary">
-            {avgRounded} out of 5 based on {reviews.length} customer ratings
-            <small className="customer-reviews-attribution">Originally reviewed on Etsy</small>
+            {`${avgRounded} out of 5 based on ${reviews.length} customer ratings`}
+            {attribution && <small className="customer-reviews-attribution">{attribution}</small>}
           </div>
         </div>
       ) : (
         <>
           <div className="customer-reviews-summary">
-            {avgRounded} out of 5 based on {reviews.length} customer ratings
-            <small className="customer-reviews-attribution">Originally reviewed on Etsy</small>
+            {`${avgRounded} out of 5 based on ${reviews.length} customer ratings`}
+            {attribution && <small className="customer-reviews-attribution">{attribution}</small>}
           </div>
 
           <div className="customer-reviews-filters" role="tablist" aria-label="Review rating filter">
@@ -129,7 +148,6 @@ export default function ReviewSection() {
                 className="customer-reviews-carousel-arrow prev"
                 aria-label="Previous reviews"
                 onClick={() => scrollCarousel("prev")}
-                disabled={carouselRef.current?.scrollLeft === 0}
               >
                 &#9664;
               </button>
@@ -154,7 +172,7 @@ export default function ReviewSection() {
                       <p className="customer-reviews-rating-only">Rating only</p>
                     )}
                     <div className="customer-reviews-card-meta">
-                      <span className="customer-reviews-card-author">{r.reviewer.split(' ')[0]}</span>
+                      <span className="customer-reviews-card-author">{r.reviewer.split(" ")[0]}</span>
                       <time className="customer-reviews-card-date" dateTime={r.date_reviewed}>
                         {formatDate(r.date_reviewed)}
                       </time>
@@ -167,7 +185,6 @@ export default function ReviewSection() {
                 className="customer-reviews-carousel-arrow next"
                 aria-label="Next reviews"
                 onClick={() => scrollCarousel("next")}
-                disabled={Boolean(carouselRef.current && carouselRef.current.scrollWidth - carouselRef.current.clientWidth <= carouselRef.current.scrollLeft + 1)}
               >
                 &#9654;
               </button>

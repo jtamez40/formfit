@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  SITE_TEMPLATE,
+  calculateShippingCost,
+  formatBusinessAddress,
+  getCheckoutHref,
+  getThemeCssVars,
+  qualifiesForFreeShipping,
+} from "../lib/template.ts";
 
 const reviews = JSON.parse(
   readFileSync(new URL("../public/data/cap-reviews.json", import.meta.url), "utf8"),
@@ -20,6 +28,72 @@ test("review dataset has real ratings and a countable review total", () => {
 test("product price used on the site is the catalog price", () => {
   const checkout = readFileSync(new URL("../app/checkout/page.tsx", import.meta.url), "utf8");
   const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
-  assert.match(checkout, /PRODUCT_PRICE = 24\.99/);
+  assert.equal(SITE_TEMPLATE.product.price, 24.99);
+  assert.match(checkout, /PRODUCT_PRICE/);
   assert.match(home, /PRODUCT_PRICE/);
+});
+
+test("placeholder 123 Main St business address is removed from site pages and structured data", () => {
+  const files = [
+    "../app/page.tsx",
+    "../app/checkout/page.tsx",
+    "../app/order-success/page.tsx",
+    "../app/order-cancel/page.tsx",
+    "../app/components/SiteChrome.tsx",
+    "../lib/structured-data.ts",
+    "../lib/template.ts",
+  ];
+  for (const rel of files) {
+    const content = readFileSync(new URL(rel, import.meta.url), "utf8");
+    assert.doesNotMatch(content, /123 Main St,/);
+  }
+  assert.equal(
+    formatBusinessAddress({
+      streetAddress: "",
+      locality: "San Antonio",
+      region: "TX",
+      postalCode: "",
+      country: "US",
+    }),
+    "San Antonio, TX",
+  );
+  assert.equal(
+    formatBusinessAddress({
+      streetAddress: "PO Box 100",
+      locality: "San Antonio",
+      region: "TX",
+      postalCode: "78205",
+      country: "US",
+    }),
+    "PO Box 100, San Antonio, TX 78205",
+  );
+});
+
+test("review section imports static reviews and hides empty state", () => {
+  const reviewSection = readFileSync(
+    new URL("../app/components/ReviewSection.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(reviewSection, /cap-reviews\.json/);
+  assert.doesNotMatch(reviewSection, /fetch\(["']\/data\/cap-reviews\.json["']\)/);
+  assert.match(reviewSection, /if\s*\(!reviews\s*\|\|\s*reviews\.length === 0\)\s*\{\s*return null;/);
+});
+
+test("reusable DTC micro-site template helpers support swappable checkout, shipping, and theme", () => {
+  assert.equal(getCheckoutHref(2), "/checkout?productId=prod_UzjsDw0hzgDKrA&quantity=2");
+  assert.equal(
+    getCheckoutHref(3, { ...SITE_TEMPLATE.product, checkoutUrl: "https://buy.stripe.com/test_123" }),
+    "https://buy.stripe.com/test_123",
+  );
+  assert.equal(qualifiesForFreeShipping(1), false);
+  assert.equal(qualifiesForFreeShipping(2), true);
+  assert.equal(calculateShippingCost(1), 4.99);
+  assert.equal(calculateShippingCost(2), 0);
+
+  const vars = getThemeCssVars({
+    ...SITE_TEMPLATE.theme,
+    accent: "#0055ff",
+  });
+  assert.equal(vars["--orange"], "#0055ff");
+  assert.equal(vars["--announcement-bg"], SITE_TEMPLATE.theme.announcementBg);
 });

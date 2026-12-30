@@ -3,10 +3,11 @@
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { AnnouncementBar, SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
+import { PRODUCT_ID, PRODUCT_PRICE } from "@/lib/site";
+import { SITE_TEMPLATE, calculateShippingCost, qualifiesForFreeShipping } from "@/lib/template";
 
-const PRODUCT_ID = "prod_UzjsDw0hzgDKrA";
-const PRODUCT_PRICE = 24.99;
-const PRODUCT_NAME = "Form Fit Satin-Lined Cooking Cap";
+const PRODUCT_NAME = SITE_TEMPLATE.product.checkoutName;
 
 const US_STATES = [
   "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
@@ -164,8 +165,8 @@ function CheckoutForm() {
   };
 
   const subtotal = (PRODUCT_PRICE * quantity).toFixed(2);
-  const freeShipping = quantity >= 2;
-  const shippingCost = freeShipping ? 0 : 4.99;
+  const freeShipping = qualifiesForFreeShipping(quantity);
+  const shippingCost = calculateShippingCost(quantity);
   const grandTotal = (parseFloat(subtotal) + shippingCost).toFixed(2);
 
   return (
@@ -375,13 +376,13 @@ function CheckoutForm() {
 
           <div className="checkout-summary-product">
             <img
-              src="/products/satinLined.jpeg"
-              alt="Form Fit Satin-Lined Cooking Cap"
+              src={SITE_TEMPLATE.product.imagePaths[0]}
+              alt={PRODUCT_NAME}
               className="checkout-summary-thumb"
             />
             <div className="checkout-summary-details">
               <div className="checkout-summary-title">{PRODUCT_NAME}</div>
-              <div className="checkout-summary-meta">Black · Shallow Fit · Satin Lined</div>
+              <div className="checkout-summary-meta">{SITE_TEMPLATE.product.checkoutMeta}</div>
               <div className="checkout-qty-control">
                 <button
                   type="button"
@@ -409,7 +410,7 @@ function CheckoutForm() {
 
           <div className="checkout-totals-block">
             <div className="checkout-totals-row">
-              <span>Price per Cap</span>
+              <span>Price per {SITE_TEMPLATE.product.unitLabel}</span>
               <span>${PRODUCT_PRICE.toFixed(2)}</span>
             </div>
             <div className="checkout-totals-row">
@@ -433,18 +434,12 @@ function CheckoutForm() {
           </div>
 
           <div className="checkout-trust-box">
-            <div className="checkout-trust-item">
-              <span>🛡️</span>
-              <span>30-Day Kitchen Shift Guarantee</span>
-            </div>
-            <div className="checkout-trust-item">
-              <span>✨</span>
-              <span>Friction-Free Satin Interior Protection</span>
-            </div>
-            <div className="checkout-trust-item">
-              <span>💨</span>
-              <span>Breathable Micro-Perforated Crown</span>
-            </div>
+            {SITE_TEMPLATE.product.checkoutTrustItems.map((item) => (
+              <div className="checkout-trust-item" key={item.text}>
+                <span>{item.icon}</span>
+                <span>{item.text}</span>
+              </div>
+            ))}
           </div>
         </aside>
       </div>
@@ -455,27 +450,14 @@ function CheckoutForm() {
 export default function CheckoutPage() {
   return (
     <main>
-      <div className="announcement">FREE U.S. SHIPPING ON 2+ CAPS</div>
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Satin Chef home">
-          <span>SATIN</span> CHEF
-        </Link>
-        <div className="header-proof">
-          <span className="stars">★★★★★</span> Made for real kitchen shifts
-        </div>
-      </header>
+      <AnnouncementBar />
+      <SiteHeader />
 
       <Suspense fallback={<div style={{ textAlign: "center", padding: "60px 20px" }}>Loading checkout...</div>}>
         <CheckoutForm />
       </Suspense>
 
-      <footer>
-        <div className="brand">
-          <span>SATIN </span> CHEF
-        </div>
-        <div>123 Main St, San Antonio, TX</div>
-        <div>© 2026 Satin Chef. All rights reserved.</div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
