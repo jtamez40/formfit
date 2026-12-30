@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AnnouncementBar, SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Order Canceled",
-  description: "Your Satin Chef checkout was canceled.",
+  description: `Your ${SITE_NAME} checkout was canceled.`,
   robots: {
     index: false,
     follow: false,
@@ -13,15 +15,8 @@ export const metadata: Metadata = {
 export default function OrderCancelPage() {
   return (
     <main>
-      <div className="announcement">FREE U.S. SHIPPING ON 2+ CAPS</div>
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Satin Chef home">
-          <span>SATIN</span> CHEF
-        </Link>
-        <div className="header-proof">
-          <span className="stars">★★★★★</span> Made for real kitchen shifts
-        </div>
-      </header>
+      <AnnouncementBar />
+      <SiteHeader />
 
       <section className="order-success-container">
         <div className="order-success-card">
@@ -45,14 +40,14 @@ export default function OrderCancelPage() {
           <p className="kicker kicker-neutral">CHECKOUT</p>
           <h1>Checkout Canceled.</h1>
           <p className="lead-text">
-            Your order was not completed and you have not been charged. If you ran into an issue or simply want to try again, your cap is ready whenever you are.
+            Your order was not completed and you have not been charged. If you ran into an issue or simply want to try again, your order is ready whenever you are.
           </p>
 
           <div className="store-info-box">
             <div className="store-info-header">Need Assistance?</div>
             <div className="store-info-details">
               <b>We are here to help</b>
-              <p>Have questions about sizing, bulk orders, or kitchen specs?</p>
+              <p>Have questions about sizing, bulk orders, or product details?</p>
             </div>
           </div>
 
@@ -71,13 +66,7 @@ export default function OrderCancelPage() {
         </div>
       </section>
 
-      <footer>
-        <div className="brand">
-          <span>SATIN </span> CHEF
-        </div>
-        <div>123 Main St, San Antonio, TX</div>
-        <div>© 2026 Satin Chef. All rights reserved.</div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

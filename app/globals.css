@@ -8,6 +8,8 @@
   --soft: #f4f3f0;
   --green: #16764b;
   --orange: #f28b30;
+  --announcement-bg: #15171b;
+  --star-color: #f2a635;
 }
 
 *,
@@ -52,7 +54,7 @@ video {
 }
 
 .announcement {
-  background: #15171b;
+  background: var(--announcement-bg);
   color: white;
   text-align: center;
   font-size: 12px;
@@ -93,7 +95,7 @@ video {
 }
 
 .stars {
-  color: #f2a635;
+  color: var(--star-color);
   letter-spacing: 2px;
   margin-right: 8px;
 }

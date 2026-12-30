@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { verifyCheckoutSession, type VerificationResult } from "@/lib/stripe";
 import PurchaseTracker from "@/app/components/PurchaseTracker";
+import { AnnouncementBar, SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
+import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Order Confirmed",
-  description: "Your Satin Chef order confirmation.",
+  description: `Your ${SITE_NAME} order confirmation.`,
   robots: {
     index: false,
     follow: false,
@@ -27,15 +29,8 @@ export default async function OrderSuccessPage({ searchParams }: PageProps) {
 
   return (
     <main>
-      <div className="announcement">FREE U.S. SHIPPING ON 2+ CAPS</div>
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Satin Chef home">
-          <span>SATIN</span> CHEF
-        </Link>
-        <div className="header-proof">
-          <span className="stars">★★★★★</span> Made for real kitchen shifts
-        </div>
-      </header>
+      <AnnouncementBar />
+      <SiteHeader />
 
       <section className="order-success-container">
         <div className="order-success-card">
@@ -287,20 +282,14 @@ export default async function OrderSuccessPage({ searchParams }: PageProps) {
               </div>
 
               <p className="email-note">
-                Need help? Visit 123 Main St, San Antonio, TX.
+                Need help? Please reply to your order confirmation email and our support team will assist you.
               </p>
             </>
           )}
         </div>
       </section>
 
-      <footer>
-        <div className="brand">
-          <span>SATIN </span> CHEF
-        </div>
-        <div>123 Main St, San Antonio, TX</div>
-        <div>© 2026 Satin Chef. All rights reserved.</div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

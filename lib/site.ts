@@ -1,21 +1,13 @@
-export const SITE_URL = "https://satinchef.com";
-export const SITE_NAME = "Satin Chef";
-export const PRODUCT_ID = "prod_UzjsDw0hzgDKrA";
-export const PRODUCT_NAME = "Satin-Lined Cooking Cap";
-export const PRODUCT_PRICE = 24.99;
-export const PRODUCT_CURRENCY = "USD";
-export const PRODUCT_DESCRIPTION =
-  "Stay comfortable in the kitchen with Satin Chef's satin-lined cooking caps. Designed to protect your hair while keeping you cool and comfortable during every shift.";
+import { SITE_TEMPLATE } from "./template";
 
-export const PRODUCT_IMAGE_PATHS = [
-  "/products/satinLined.jpeg",
-  "/products/breathableMesh.jpeg",
-  "/products/elasticBand.jpeg",
-  "/products/heightWide.jpeg",
-  "/products/lengthWide.jpeg",
-  "/products/heightZoom.jpeg",
-  "/products/lenghtZoom.jpeg",
-] as const;
+export const SITE_URL = SITE_TEMPLATE.brand.siteUrl;
+export const SITE_NAME = SITE_TEMPLATE.brand.name;
+export const PRODUCT_ID = SITE_TEMPLATE.product.id;
+export const PRODUCT_NAME = SITE_TEMPLATE.product.name;
+export const PRODUCT_PRICE = SITE_TEMPLATE.product.price;
+export const PRODUCT_CURRENCY = SITE_TEMPLATE.product.currency;
+export const PRODUCT_DESCRIPTION = SITE_TEMPLATE.product.description;
+export const PRODUCT_IMAGE_PATHS = SITE_TEMPLATE.product.imagePaths;
 
 export function absoluteUrl(path = "/"): string {
   if (!path || path === "/") {
