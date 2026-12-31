@@ -75,8 +75,19 @@ export function websiteJsonLd() {
   };
 }
 
+function quantitativeDays(range: { minDays: number; maxDays: number }) {
+  return {
+    "@type": "QuantitativeValue",
+    minValue: range.minDays,
+    maxValue: range.maxDays,
+    unitCode: "DAY",
+  };
+}
+
 export function productJsonLd() {
   const aggregateRating = reviewSummary();
+  const { offerPolicy, freeShippingOffer } = SITE_TEMPLATE.product;
+  const { returnPolicy } = offerPolicy;
 
   return {
     "@context": "https://schema.org",
@@ -84,6 +95,7 @@ export function productJsonLd() {
     name: PRODUCT_NAME,
     description: PRODUCT_DESCRIPTION,
     image: PRODUCT_IMAGE_PATHS.map((path) => absoluteUrl(path)),
+    sku: offerPolicy.sku,
     brand: {
       "@type": "Brand",
       name: SITE_NAME,
@@ -93,6 +105,32 @@ export function productJsonLd() {
       url: SITE_URL,
       price: PRODUCT_PRICE.toFixed(2),
       priceCurrency: PRODUCT_CURRENCY,
+      availability: offerPolicy.availability,
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: freeShippingOffer.standardShippingRate,
+          currency: PRODUCT_CURRENCY,
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: offerPolicy.shippingDestinationCountry,
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: quantitativeDays(offerPolicy.handlingTimeDays),
+          transitTime: quantitativeDays(offerPolicy.transitTimeDays),
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: returnPolicy.applicableCountry,
+        returnPolicyCategory: returnPolicy.returnPolicyCategory,
+        merchantReturnDays: returnPolicy.merchantReturnDays,
+        returnMethod: returnPolicy.returnMethod,
+        returnFees: returnPolicy.returnFees,
+      },
     },
     ...(aggregateRating ? { aggregateRating } : {}),
   };

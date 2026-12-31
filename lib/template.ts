@@ -44,6 +44,28 @@ export interface FreeShippingOfferConfig {
   bannerText: string;
 }
 
+export interface DayRangeConfig {
+  minDays: number;
+  maxDays: number;
+}
+
+export interface MerchantReturnPolicyConfig {
+  applicableCountry: string;
+  returnPolicyCategory: string;
+  merchantReturnDays: number;
+  returnMethod: string;
+  returnFees: string;
+}
+
+export interface ProductOfferPolicyConfig {
+  sku: string;
+  availability: string;
+  shippingDestinationCountry: string;
+  handlingTimeDays: DayRangeConfig;
+  transitTimeDays: DayRangeConfig;
+  returnPolicy: MerchantReturnPolicyConfig;
+}
+
 export interface SiteThemeConfig {
   ink: string;
   muted: string;
@@ -85,6 +107,7 @@ export interface SiteTemplateConfig {
     /** Optional external checkout URL (e.g., Stripe Payment Link). Leave empty to use built-in /checkout. */
     checkoutUrl: string;
     freeShippingOffer: FreeShippingOfferConfig;
+    offerPolicy: ProductOfferPolicyConfig;
     checkoutTrustItems: readonly { icon: string; text: string }[];
   };
   media: readonly MediaItem[];
@@ -186,6 +209,22 @@ export const SITE_TEMPLATE: SiteTemplateConfig = {
       minUnits: 2,
       standardShippingRate: 4.99,
       bannerText: "FREE U.S. SHIPPING ON 2+ CAPS",
+    },
+    offerPolicy: {
+      sku: "prod_UzjsDw0hzgDKrA",
+      availability: "https://schema.org/InStock",
+      shippingDestinationCountry: "US",
+      // FAQ: most orders leave within 24 hours; postal delivery is about 1–7 business days.
+      handlingTimeDays: { minDays: 0, maxDays: 1 },
+      transitTimeDays: { minDays: 1, maxDays: 7 },
+      returnPolicy: {
+        applicableCountry: "US",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 30,
+        returnMethod: "https://schema.org/ReturnByMail",
+        // Customer pays actual return shipping; Google maps that to customer responsibility.
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      },
     },
     checkoutTrustItems: [
       { icon: "🛡️", text: "30-Day Kitchen Shift Guarantee" },
@@ -337,7 +376,7 @@ export const SITE_TEMPLATE: SiteTemplateConfig = {
         blocks: [
           {
             type: "p",
-            text: "Yes. Returns are accepted as long as the cap is unused, unworn in a work environment, and returned in its original condition. For hygiene reasons, caps that have been worn during a work shift or show signs of use cannot be returned.",
+            text: "Yes. Returns are accepted within 30 days of delivery as long as the cap is unused, unworn in a work environment, and returned in its original condition. The customer pays return shipping. For hygiene reasons, caps that have been worn during a work shift or show signs of use cannot be returned.",
           },
         ],
       },

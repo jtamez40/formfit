@@ -103,3 +103,47 @@ test("reusable DTC micro-site template helpers support swappable checkout, shipp
   assert.equal(vars["--orange"], "#0055ff");
   assert.equal(vars["--announcement-bg"], SITE_TEMPLATE.theme.announcementBg);
 });
+
+test("product JSON-LD includes merchant offer availability, shipping, returns, and sku", () => {
+  const { offerPolicy, freeShippingOffer, currency, id } = SITE_TEMPLATE.product;
+  const structuredData = readFileSync(new URL("../lib/structured-data.ts", import.meta.url), "utf8");
+
+  assert.equal(id, "prod_UzjsDw0hzgDKrA");
+  assert.equal(offerPolicy.sku, "prod_UzjsDw0hzgDKrA");
+  assert.equal(offerPolicy.availability, "https://schema.org/InStock");
+  assert.equal(freeShippingOffer.standardShippingRate, 4.99);
+  assert.equal(currency, "USD");
+  assert.equal(offerPolicy.shippingDestinationCountry, "US");
+  assert.deepEqual(offerPolicy.handlingTimeDays, { minDays: 0, maxDays: 1 });
+  assert.deepEqual(offerPolicy.transitTimeDays, { minDays: 1, maxDays: 7 });
+  assert.equal(offerPolicy.returnPolicy.applicableCountry, "US");
+  assert.equal(
+    offerPolicy.returnPolicy.returnPolicyCategory,
+    "https://schema.org/MerchantReturnFiniteReturnWindow",
+  );
+  assert.equal(offerPolicy.returnPolicy.merchantReturnDays, 30);
+  assert.equal(offerPolicy.returnPolicy.returnMethod, "https://schema.org/ReturnByMail");
+  assert.equal(
+    offerPolicy.returnPolicy.returnFees,
+    "https://schema.org/ReturnFeesCustomerResponsibility",
+  );
+
+  assert.match(structuredData, /sku:\s*offerPolicy\.sku/);
+  assert.match(structuredData, /availability:\s*offerPolicy\.availability/);
+  assert.match(structuredData, /"@type":\s*"OfferShippingDetails"/);
+  assert.match(structuredData, /"@type":\s*"MonetaryAmount"/);
+  assert.match(structuredData, /value:\s*freeShippingOffer\.standardShippingRate/);
+  assert.match(structuredData, /currency:\s*PRODUCT_CURRENCY/);
+  assert.match(structuredData, /"@type":\s*"DefinedRegion"/);
+  assert.match(structuredData, /addressCountry:\s*offerPolicy\.shippingDestinationCountry/);
+  assert.match(structuredData, /"@type":\s*"ShippingDeliveryTime"/);
+  assert.match(structuredData, /handlingTime:\s*quantitativeDays\(offerPolicy\.handlingTimeDays\)/);
+  assert.match(structuredData, /transitTime:\s*quantitativeDays\(offerPolicy\.transitTimeDays\)/);
+  assert.match(structuredData, /"@type":\s*"MerchantReturnPolicy"/);
+  assert.match(structuredData, /applicableCountry:\s*returnPolicy\.applicableCountry/);
+  assert.match(structuredData, /returnPolicyCategory:\s*returnPolicy\.returnPolicyCategory/);
+  assert.match(structuredData, /merchantReturnDays:\s*returnPolicy\.merchantReturnDays/);
+  assert.match(structuredData, /returnMethod:\s*returnPolicy\.returnMethod/);
+  assert.match(structuredData, /returnFees:\s*returnPolicy\.returnFees/);
+  assert.doesNotMatch(structuredData, /returnShippingFeesAmount/);
+});

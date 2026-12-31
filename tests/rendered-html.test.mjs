@@ -67,9 +67,19 @@ test("production HTML includes SEO tags and omits preview metadata and the store
   const product = graphs.find((entry) => entry["@type"] === "Product");
   assert.equal(product.name, "Satin-Lined Cooking Cap");
   assert.equal(product.brand.name, "Satin Chef");
+  assert.equal(product.sku, "prod_UzjsDw0hzgDKrA");
   assert.equal(product.offers.price, "24.99");
   assert.equal(product.offers.priceCurrency, "USD");
   assert.equal(product.offers.url, "https://satinchef.com");
+  assert.equal(product.offers.availability, "https://schema.org/InStock");
+  assert.equal(product.offers.shippingDetails.shippingRate.value, 4.99);
+  assert.equal(product.offers.shippingDetails.shippingRate.currency, "USD");
+  assert.equal(product.offers.shippingDetails.shippingDestination.addressCountry, "US");
+  assert.equal(product.offers.hasMerchantReturnPolicy.merchantReturnDays, 30);
+  assert.equal(
+    product.offers.hasMerchantReturnPolicy.returnFees,
+    "https://schema.org/ReturnFeesCustomerResponsibility",
+  );
   assert.equal(product.aggregateRating.reviewCount, 25);
   assert.equal(product.aggregateRating.ratingValue, 4.8);
   assert.equal(product.review, undefined);
