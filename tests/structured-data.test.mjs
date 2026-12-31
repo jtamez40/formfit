@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { organizationJsonLd } from "../lib/structured-data.ts";
 import {
   SITE_TEMPLATE,
   calculateShippingCost,
@@ -67,6 +68,18 @@ test("placeholder 123 Main St business address is removed from site pages and st
     }),
     "PO Box 100, San Antonio, TX 78205",
   );
+  assert.equal(SITE_TEMPLATE.brand.location.streetAddress, "1706 McCullough Ave");
+  assert.equal(SITE_TEMPLATE.brand.location.locality, "San Antonio");
+  assert.equal(SITE_TEMPLATE.brand.location.region, "TX");
+  assert.equal(SITE_TEMPLATE.brand.location.postalCode, "78212");
+  assert.equal(SITE_TEMPLATE.brand.location.country, "US");
+  assert.equal(formatBusinessAddress(), "1706 McCullough Ave, San Antonio, TX 78212");
+  const organization = organizationJsonLd();
+  assert.equal(organization.address.streetAddress, "1706 McCullough Ave");
+  assert.equal(organization.address.addressLocality, "San Antonio");
+  assert.equal(organization.address.addressRegion, "TX");
+  assert.equal(organization.address.postalCode, "78212");
+  assert.equal(organization.address.addressCountry, "US");
 });
 
 test("review section imports static reviews and hides empty state", () => {
