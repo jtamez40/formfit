@@ -46,6 +46,7 @@ test("production HTML includes SEO tags and omits preview metadata and the store
   assert.match(html, /G-9NFPQRJQLW/);
   assert.doesNotMatch(html, /2106668888|210-666-8888|\(210\) 666-8888/);
   assert.doesNotMatch(html, /123 Main St/);
+  assert.match(html, /1706 McCullough Ave, San Antonio, TX 78212/);
   assert.doesNotMatch(html, /0 out of 5 based on 0 customer ratings/);
   assert.match(html, /4\.8 out of 5 based on 25 customer ratings/);
 
@@ -58,8 +59,11 @@ test("production HTML includes SEO tags and omits preview metadata and the store
   const types = graphs.map((entry) => entry["@type"]);
   assert.deepEqual(types, ["Organization", "WebSite", "Product"]);
   const organization = graphs.find((entry) => entry["@type"] === "Organization");
-  assert.equal(organization.address.streetAddress, undefined);
+  assert.equal(organization.address.streetAddress, "1706 McCullough Ave");
   assert.equal(organization.address.addressLocality, "San Antonio");
+  assert.equal(organization.address.addressRegion, "TX");
+  assert.equal(organization.address.postalCode, "78212");
+  assert.equal(organization.address.addressCountry, "US");
   const product = graphs.find((entry) => entry["@type"] === "Product");
   assert.equal(product.name, "Satin-Lined Cooking Cap");
   assert.equal(product.brand.name, "Satin Chef");

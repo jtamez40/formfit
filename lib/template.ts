@@ -142,11 +142,11 @@ export const SITE_TEMPLATE: SiteTemplateConfig = {
     headerProof: "Made for real kitchen shifts",
     copyrightYear: 2026,
     location: {
-      // Set NEXT_PUBLIC_BUSINESS_STREET_ADDRESS (or replace here) with the verified business address or PO Box.
-      streetAddress: process.env.NEXT_PUBLIC_BUSINESS_STREET_ADDRESS?.trim() || "",
+      // Optional env overrides; otherwise use the verified Satin Chef business address.
+      streetAddress: process.env.NEXT_PUBLIC_BUSINESS_STREET_ADDRESS?.trim() || "1706 McCullough Ave",
       locality: "San Antonio",
       region: "TX",
-      postalCode: process.env.NEXT_PUBLIC_BUSINESS_POSTAL_CODE?.trim() || "",
+      postalCode: process.env.NEXT_PUBLIC_BUSINESS_POSTAL_CODE?.trim() || "78212",
       country: "US",
     },
   },
