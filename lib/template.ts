@@ -376,7 +376,7 @@ export const SITE_TEMPLATE: SiteTemplateConfig = {
         blocks: [
           {
             type: "p",
-            text: "Yes. Returns are accepted as long as the cap is unused, unworn in a work environment, and returned in its original condition. For hygiene reasons, caps that have been worn during a work shift or show signs of use cannot be returned.",
+            text: "Yes. Returns are accepted within 30 days of delivery as long as the cap is unused, unworn in a work environment, and returned in its original condition. The customer pays return shipping. For hygiene reasons, caps that have been worn during a work shift or show signs of use cannot be returned.",
           },
         ],
       },
